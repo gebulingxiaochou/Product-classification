@@ -20,6 +20,7 @@ class DirPath:
     PROCESSED_DATA_DIR: Path
     LOGS_DIR: Path
     MODELS_DIR: Path
+    PRETRAINED_DIR: Path
 
 
 @dataclass
@@ -35,7 +36,7 @@ class FileName:
     RAW_TRAIN_DATA: str
     RAW_VALID_DATA: str
     RAW_TEST_DATA: str
-    MODEL_NAME_OR_PATH: str
+    LABELSMAP: str
 
 
 @dataclass
