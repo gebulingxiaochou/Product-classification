@@ -12,6 +12,7 @@ class DirPath:
         PROCESSED_DATA_DIR: 预处理数据目录
         LOGS_DIR: 日志目录
         MODELS_DIR: 模型目录
+        PRETRAINED_DIR: 预训练模型
     """
 
     ROOT_DIR: Path
@@ -30,7 +31,7 @@ class FileName:
         RAW_TRAIN_DATA: 原训练集文件
         RAW_VALID_DATA: 原验证集文件
         RAW_TEST_DATA: 原测试集文件
-        MODEL_NAME_OR_PATH: 预训练模型文件
+        LABELSMAP: 标签文件
     """
 
     RAW_TRAIN_DATA: str

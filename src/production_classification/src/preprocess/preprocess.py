@@ -1,4 +1,4 @@
-#测试时加上，发布时注释掉
+# 测试时加上，发布时注释掉
 # import sys
 # sys.path.append(
 #     r"D:\Code_Working\Python_Working\Product_classification\src\production_classification"
@@ -12,7 +12,7 @@ from datasets import load_dataset, ClassLabel
 from src.config.config import *
 
 
-def preprocess():
+def preprocess() -> None:
     """数据预处理
     """
 
