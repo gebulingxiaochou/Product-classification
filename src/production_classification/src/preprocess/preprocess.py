@@ -1,64 +1,47 @@
-# 测试时加上，发布时注释掉
-# import sys
-# sys.path.append(
-#     r"D:\Code_Working\Python_Working\Product_classification\src\production_classification"
-# )
+from typing import TypedDict
 
-from transformers import AutoTokenizer
-from transformers import PreTrainedTokenizer
-from datasets import DatasetDict
-from datasets import load_dataset, ClassLabel
+from datasets import ClassLabel, DatasetDict, load_dataset
+from transformers import AutoTokenizer, BatchEncoding, PreTrainedTokenizerBase
 
-from src.config.config import *
+from src.config.config import DIR, FILENAME
+
+
+class RawRow(TypedDict):
+    text_a: str | None
+    label: str
+
+
+class TextBatch(TypedDict):
+    text_a: list[str]
+    label: list[int]
+
+
+def has_text(row: RawRow) -> bool:
+    return row["text_a"] is not None
 
 
 def preprocess() -> None:
-    """数据预处理
-    """
-
-    # 获取数据
+    """过滤空文本，编码类别与文本，保存三个数据分区。"""
+    data_files: dict[str, str] = {
+        "train": str(DIR.RAW_DATA_DIR / FILENAME.RAW_TRAIN_DATA),
+        "valid": str(DIR.RAW_DATA_DIR / FILENAME.RAW_VALID_DATA),
+        "test": str(DIR.RAW_DATA_DIR / FILENAME.RAW_TEST_DATA),
+    }
     dataset_dict: DatasetDict = load_dataset(
-        path="csv",
-        delimiter="\t",
-        data_files={
-            "train": str(DIR.RAW_DATA_DIR / FILENAME.RAW_TRAIN_DATA),
-            "valid": str(DIR.RAW_DATA_DIR / FILENAME.RAW_VALID_DATA),
-            "test": str(DIR.RAW_DATA_DIR / FILENAME.RAW_TEST_DATA)
-        }
+        path="csv", delimiter="\t", data_files=data_files
     )
+    dataset_dict = dataset_dict.filter(has_text)
 
-    # 数据过滤
-    dataset_dict = dataset_dict.filter(lambda x: x["text_a"] is not None)
-
-    # 打标签
     names_list: list[str] = list(set(dataset_dict["train"]["label"]))
-    dataset_dict = dataset_dict.cast_column(
-        "label",
-        ClassLabel(names=names_list)
+    dataset_dict = dataset_dict.cast_column("label", ClassLabel(names=names_list))
+    (DIR.MODELS_DIR / FILENAME.LABELSMAP).write_text("\n".join(names_list), encoding="utf-8")
+
+    tokenizer: PreTrainedTokenizerBase = AutoTokenizer.from_pretrained(
+        "google-bert/bert-base-chinese", cache_dir=DIR.PRETRAINED_DIR
     )
 
-    # 保存标签映射
-    with open(DIR.MODELS_DIR / FILENAME.LABELSMAP, "w", encoding="utf-8") as f:
-        f.write("\n".join(names_list))
+    def tokenize(batch: TextBatch) -> BatchEncoding:
+        return tokenizer(batch["text_a"], truncation=True)
 
-    # 分词器处理text_a
-    tokenizer: PreTrainedTokenizer = AutoTokenizer.from_pretrained(
-        pretrained_model_name_or_path="google-bert/bert-base-chinese",
-        cache_dir=DIR.PRETRAINED_DIR
-    )
-    dataset_dict = dataset_dict.map(
-        lambda row: tokenizer(
-            row["text_a"],
-            truncation=True
-        ),
-        batched=True,
-        remove_columns="text_a"
-    )
-
-    #保存dataset_dict
+    dataset_dict = dataset_dict.map(tokenize, batched=True, remove_columns="text_a")
     dataset_dict.save_to_disk(DIR.PROCESSED_DATA_DIR)
-
-
-# 测试
-# if __name__ == "__main__":
-#     preprocess()
