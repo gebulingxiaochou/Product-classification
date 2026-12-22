@@ -13,7 +13,7 @@ from src.config.config import DIR
 
 
 class Predict(TypedDict):
-    discription: str | list[str]
+    description: str | list[str]
     label: str | list[str]
     device: str
 
