@@ -2,7 +2,7 @@
 
 用中文商品名称或描述预测一个商品类别。项目基于 [BERT 中文预训练模型](https://huggingface.co/google-bert/bert-base-chinese)，提供本地预测、FastAPI 接口、微调与断点续训。示例数据包含 [30 个类别](src/production_classification/models/labels.txt)。
 
-> 仓库提供源码和类别标签，不包含原始样本、模型权重、断点、缓存、训练日志或预处理产物。首次克隆后，先完成环境安装，再按[训练与续训](#训练与续训)准备有权使用的数据并运行预处理和微调，生成本地模型后再启动预测服务。
+> 仓库提供源码、原始数据、预处理数据、模型权重、训练断点、预训练模型缓存和 TensorBoard 日志。模型权重与断点通过 Git LFS 下载，合计约 2.05 GB。
 
 | 输入 | 本地模型预测 |
 | --- | --- |
@@ -15,6 +15,15 @@
 [快速启动](#快速启动) · [调用接口](#调用接口) · [训练与续训](#训练与续训) · [查看训练曲线](#查看训练曲线) · [许可证](#许可证)
 
 ## 快速启动
+
+安装 Git LFS。新克隆时在 PowerShell 中执行以下命令。已有克隆时，在仓库根目录运行 `git pull` 和 `git lfs pull`。[Git LFS 安装说明](https://git-lfs.com/)
+
+```powershell
+git lfs install
+git clone https://github.com/gebulingxiaochou/Product-classification.git
+Set-Location Product-classification
+git lfs pull
+```
 
 以下命令在仓库根目录（含 `pyproject.toml` 和 `uv.lock`）的 **Windows PowerShell** 中执行。使用已有模型时可以跳过预处理和训练。
 
@@ -195,10 +204,12 @@ src/production_classification/
 - **Hugging Face 返回 HTTP 429**。确认缓存完整后，在启动进程前设置 `$env:HF_HUB_OFFLINE = "1"`。需要下载缺失文件时，请恢复联网模式。
 - **CPU 上预测失败**。当前 [predict.py](src/production_classification/src/runner/predict.py) 返回设备名时直接调用 CUDA 接口。适配 CPU 时可将设备名表达式改为 `torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU"`。
 - **找不到模块 `src`**。从仓库根目录运行命令，保留 Uvicorn 的 `--app-dir src/production_classification` 参数。
-- **模型或缓存无法加载**。确认大文件已完整取得，检查 `models/best/` 下的权重和 `pretrained/` 下的分词器文件。日志和断点不能代替分词器。
+- **模型或缓存无法加载**。如果权重文件只有百余字节，里面是 Git LFS 指针。请在 Git 克隆的仓库中执行 `git lfs pull`，然后检查 `models/best/` 下的权重和 `pretrained/` 下的分词器文件。
 
 ## 许可证
 
 本项目的原创代码和文档采用 [BSD Zero Clause License（0BSD）](LICENSE)。任何人都可以免费使用、复制、修改和分发，包括商业使用。该许可证不要求署名、保留许可声明或公开修改后的源码。软件按原样提供，不作担保。
 
-**授权范围**：训练数据、处理后数据、模型权重、训练断点、分词器、缓存和日志不在上述代码许可范围内。基础模型和分词器请查阅 [google-bert/bert-base-chinese 模型卡](https://huggingface.co/google-bert/bert-base-chinese)。依赖库各自遵循其许可证。仓库未提供训练数据的独立授权说明，使用或再分发数据与微调权重前，请自行确认相关权利。
+基础权重与分词器来自 `google-bert/bert-base-chinese`，遵循 Apache 2.0。`models/best/` 和 `models/latest/` 包含使用本项目数据微调后的权重。[上游模型卡](https://huggingface.co/google-bert/bert-base-chinese/tree/8f23c25b06e129b6c986331a13d8d025a92cf0ea) · [Apache 2.0 许可证](LICENSE-APACHE-2.0)
+
+0BSD 适用于项目原创代码和文档。依赖库各自遵循其许可证。仓库未提供训练数据的独立再授权说明，使用或再分发数据及其训练产物前，请确认相应权限。

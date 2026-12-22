@@ -1,0 +1,18 @@
+{
+  "_data_files": [
+    {
+      "filename": "data-00000-of-00001.arrow"
+    }
+  ],
+  "_fingerprint": "913a2ea71ca069d8",
+  "_format_columns": [
+    "attention_mask",
+    "input_ids",
+    "label",
+    "token_type_ids"
+  ],
+  "_format_kwargs": {},
+  "_format_type": null,
+  "_output_all_columns": false,
+  "_split": "valid"
+}
