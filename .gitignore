@@ -11,3 +11,15 @@ wheels/
 
 # vscode config
 .vscode
+
+# Model weights, checkpoints and local training output
+*.safetensors
+*.pt
+*.pth
+*.arrow
+/src/production_classification/models/*
+!/src/production_classification/models/labels.txt
+/src/production_classification/pretrained/
+/src/production_classification/logs/
+/src/production_classification/data/processed/
+/src/production_classification/data/raw/

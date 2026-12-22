@@ -1,6 +1,8 @@
 # 中文商品分类 · Product Classification
 
-用中文商品名称或描述预测一个商品类别。项目基于 [BERT 中文预训练模型](https://huggingface.co/google-bert/bert-base-chinese)，提供本地预测、FastAPI 接口、微调与断点续训。随仓库提供的分类模型支持 [30 个类别](src/production_classification/models/labels.txt)。
+用中文商品名称或描述预测一个商品类别。项目基于 [BERT 中文预训练模型](https://huggingface.co/google-bert/bert-base-chinese)，提供本地预测、FastAPI 接口、微调与断点续训。示例数据包含 [30 个类别](src/production_classification/models/labels.txt)。
+
+> 仓库提供源码和类别标签，不包含原始样本、模型权重、断点、缓存、训练日志或预处理产物。首次克隆后，先完成环境安装，再按[训练与续训](#训练与续训)准备有权使用的数据并运行预处理和微调，生成本地模型后再启动预测服务。
 
 | 输入 | 本地模型预测 |
 | --- | --- |
@@ -99,7 +101,7 @@ Invoke-RestMethod -Method Post -Uri $uri -ContentType "application/json; charset
 
 ### 数据准备
 
-当前处理后的数据包含 88,824 条训练样本、22,207 条验证样本和 22,207 条测试样本。训练脚本使用训练集和验证集，测试集保留供独立评估。已有 `data/processed/` 和对应的 `models/labels.txt` 时可直接训练。
+本地示例实验使用了 88,824 条训练样本、22,207 条验证样本和 22,207 条测试样本。训练脚本使用训练集和验证集，测试集保留供独立评估。已有 `data/processed/` 和对应的 `models/labels.txt` 时可直接训练。
 
 使用自己的数据时，在 `src/production_classification/data/raw/` 下提供 `train.txt`、`valid.txt` 和 `test.txt`。每个文件使用 UTF-8 编码，包含表头，用制表符分隔两列。验证集和测试集的标签必须出现在训练集中。
 
@@ -199,4 +201,4 @@ src/production_classification/
 
 本项目的原创代码和文档采用 [BSD Zero Clause License（0BSD）](LICENSE)。任何人都可以免费使用、复制、修改和分发，包括商业使用。该许可证不要求署名、保留许可声明或公开修改后的源码。软件按原样提供，不作担保。
 
-**授权范围**：仓库中的训练数据、处理后数据、模型权重、训练断点、分词器、缓存和日志不在上述代码许可范围内。基础模型和分词器请查阅 [google-bert/bert-base-chinese 模型卡](https://huggingface.co/google-bert/bert-base-chinese)。依赖库各自遵循其许可证。仓库未提供训练数据的独立授权说明，使用或再分发数据与微调权重前，请自行确认相关权利。
+**授权范围**：训练数据、处理后数据、模型权重、训练断点、分词器、缓存和日志不在上述代码许可范围内。基础模型和分词器请查阅 [google-bert/bert-base-chinese 模型卡](https://huggingface.co/google-bert/bert-base-chinese)。依赖库各自遵循其许可证。仓库未提供训练数据的独立授权说明，使用或再分发数据与微调权重前，请自行确认相关权利。
